@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: invoice-desk-web
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite              # send every page (/dashboard, /run/4 ...) to the React app
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_BASE        # the backend's URL, e.g. https://invoice-desk-api.onrender.com
+        sync: false
