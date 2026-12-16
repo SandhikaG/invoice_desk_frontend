@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useOutletContext } from 'react-router-dom'
-import { LABEL, api, fmtINR, fmtTime } from '../api.js'
+import { API, LABEL, api, fmtINR, fmtTime } from '../api.js'
 
 export default function Dashboard() {
   const { notify, version } = useOutletContext()
@@ -40,7 +40,9 @@ export default function Dashboard() {
           <div className="card-head"><h2>Run history</h2>
             <div className="right"><select className="btn sm" value={filter} onChange={e => setFilter(e.target.value)}>
               <option value="all">All decisions</option><option value="approve">Approved</option><option value="review">Needs review</option><option value="reject">Rejected</option>
-            </select></div></div>
+            </select>
+            <a className="btn sm" href={`${API}/api/export/runs.csv?decision=${filter}`} download
+              title="Download these invoices as a CSV file for the payment run or ERP">Export CSV</a></div></div>
           <div className="scroll-x">
             <table className="t">
               <thead><tr><th>#</th><th>Vendor and invoice</th><th className="r">Amount</th><th>Decision</th><th>Main reason</th></tr></thead>

@@ -278,3 +278,7 @@ select.btn { padding-right: 10px }
 .pdf-modal-head .right { margin-left: auto; display: flex; gap: 8px; flex: none }
 .pdf-modal iframe { flex: 1; width: 100%; border: 0; background: #f4f5f8 }
 .demo .btns { display: flex; gap: 8px }
+
+/* reset confirmation */
+.reset-modal { width: min(440px, 100%) }
+.form.one { grid-template-columns: 1fr }

@@ -12,8 +12,8 @@ React 18, Vite 5, React Router 6. Plain CSS (`src/index.css`), no UI library; ic
 |---|---|---|
 | Process invoice | `/` | Drop or choose a PDF, preview it, process it; recent runs |
 | Run | `/run/:id` | Live run view: decision banner, the 9 stages grouped Read / Check / Decide, the PDF, extracted fields, next action and vendor message |
-| Demo invoices | `/demo` | The 9 demo invoices in three groups, each with preview, run and expected vs actual result |
-| Dashboard | `/dashboard` | Totals, run history with filters, purchase order balances |
+| Demo invoices | `/demo` | The 10 demo invoices in three groups, each with preview, run and expected vs actual result |
+| Dashboard | `/dashboard` | Totals, run history with filters, CSV export, purchase order balances |
 | Review queue | `/review` | Invoices needing a person; approve or reject with a reason |
 | Vendors and POs | `/reference` | Vendor master and PO register, with add and edit |
 

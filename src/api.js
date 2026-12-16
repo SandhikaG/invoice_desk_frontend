@@ -18,9 +18,11 @@ export const put = (path, body) => api(path, { method: 'PUT', headers: { 'Conten
 export const fmtINR = (n) => n == null ? '—' :
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2, minimumFractionDigits: 0 }).format(n)
 
+// The server stores times in UTC. Older records have no offset, so read those as UTC too; the browser then
+// shows them in the viewer's own time zone (IST in India).
 export const fmtTime = (iso) => {
   if (!iso) return ''
-  const d = new Date(iso)
+  const d = new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(iso) ? iso : iso + 'Z')
   return d.toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 }
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { api, post } from './api.js'
 import { IconChart, IconDb, IconInbox, IconPlay, IconUpload } from './icons.jsx'
@@ -25,14 +25,19 @@ export default function App() {
     refreshCount()
   }, [refreshCount])
 
-  const reset = useCallback(async () => {
-    if (!window.confirm('Clear all runs and restore the starting vendors and POs?')) return false
-    await post('/api/reset', {})
+  // "Reset demo" opens a confirmation dialog (with a PIN field when the server sets RESET_PIN).
+  // reset() resolves true once the reset is done, false if cancelled.
+  const [resetOpen, setResetOpen] = useState(false)
+  const resolver = useRef(null)
+  const reset = useCallback(() => new Promise(res => { resolver.current = res; setResetOpen(true) }), [])
+  const closeReset = (ok) => { setResetOpen(false); resolver.current?.(ok); resolver.current = null }
+  const doReset = async (pin) => {
+    await post('/api/reset', pin ? { pin } : {})
     setVersion(v => v + 1)
     refreshCount()
     notify('Demo reset: ledger cleared, starting data restored')
-    return true
-  }, [notify, refreshCount])
+    closeReset(true)
+  }
 
   const on = ({ isActive }) => (isActive ? 'on' : '')
   const dbOk = health && !health.down && !String(health.database).startsWith('In-memory')
@@ -62,6 +67,41 @@ export default function App() {
         </div>
       </main>
       <div className={'toast' + (toast ? ' on' : '')}>{toast}</div>
+      {resetOpen && <ResetModal needPin={!!health?.reset_pin_required} onCancel={() => closeReset(false)} onReset={doReset} />}
+    </div>
+  )
+}
+
+function ResetModal({ needPin, onCancel, onReset }) {
+  const [pin, setPin] = useState('')
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && onCancel()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onCancel])
+  const go = async (e) => {
+    e.preventDefault()
+    setBusy(true); setErr('')
+    try { await onReset(pin.trim()) } catch (x) { setErr(x.message); setBusy(false) }
+  }
+  return (
+    <div className="modal-bg" onMouseDown={e => e.target === e.currentTarget && onCancel()}>
+      <div className="modal reset-modal">
+        <h3>Reset the demo?</h3>
+        <div className="muted small">This clears every processed invoice and restores the starting vendors and purchase orders.</div>
+        <form className="form one" onSubmit={go}>
+          {needPin && <label className="full">Reset PIN
+            <input autoFocus type="password" inputMode="numeric" autoComplete="off" value={pin} onChange={e => setPin(e.target.value)} />
+          </label>}
+          {err && <div className="err">{err}</div>}
+          <div className="actions">
+            <button type="button" className="btn" onClick={onCancel}>Cancel</button>
+            <button type="submit" className="btn bad" disabled={busy || (needPin && !pin.trim())}>{busy ? 'Resetting…' : 'Reset demo'}</button>
+          </div>
+        </form>
+      </div>
     </div>
   )
 }

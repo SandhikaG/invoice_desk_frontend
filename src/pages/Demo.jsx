@@ -41,7 +41,7 @@ export default function Demo() {
         <div><h1>Demo invoices</h1></div>
       </div>
       <div className="notice">
-        <div className="grow"><b>Run them in order, 1 to 9.</b> Invoice 4 builds on invoice 3 (same PO), and invoice 5 is a re-sent copy of invoice 1. {ran > 0 && 'Reset first for a clean run.'}</div>
+        <div className="grow"><b>Run them in order, 1 to 10.</b> Invoice 4 builds on invoice 3 (same PO), and invoice 5 is a re-sent copy of invoice 1. {ran > 0 && 'Reset first for a clean run.'}</div>
         <button className="btn dark" onClick={reset}>Reset demo</button>
       </div>
       {GROUPS.map(g => {
