@@ -282,3 +282,9 @@ select.btn { padding-right: 10px }
 /* reset confirmation */
 .reset-modal { width: min(440px, 100%) }
 .form.one { grid-template-columns: 1fr }
+
+/* server waking notice */
+.notice.waking { margin-bottom: 18px; align-items: center }
+.notice.waking.bad { background: var(--bad-soft); border-color: var(--bad-line); color: var(--bad) }
+.spin { width: 16px; height: 16px; flex: none; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite }
+@keyframes spin { to { transform: rotate(360deg) } }

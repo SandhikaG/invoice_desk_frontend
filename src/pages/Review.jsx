@@ -35,7 +35,7 @@ function Card({ r, onDone, notify }) {
 
 export default function Review() {
   const { refreshCount, notify, version } = useOutletContext()
-  const [runs, setRuns] = useState([])
+  const [runs, setRuns] = useState(null) // null = still loading
   const load = useCallback(() => {
     api('/api/runs').then(rs => setRuns(rs.filter(r => r.status === 'done' && r.decision === 'review'))).catch(e => notify(e.message))
     refreshCount()
@@ -48,7 +48,9 @@ export default function Review() {
         <div><h1>Review queue</h1></div>
       </div>
       <div className="rq">
-        {runs.length === 0
+        {runs === null
+          ? <div className="card empty">Loading…</div>
+          : runs.length === 0
           ? <div className="card empty"><h3>Nothing waiting</h3>Invoices that need a person land here with the exact question to answer.</div>
           : runs.map(r => <Card key={r.id} r={r} onDone={load} notify={notify} />)}
       </div>

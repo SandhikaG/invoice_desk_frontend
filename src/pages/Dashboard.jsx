@@ -4,7 +4,7 @@ import { API, LABEL, api, fmtINR, fmtTime } from '../api.js'
 
 export default function Dashboard() {
   const { notify, version } = useOutletContext()
-  const [runs, setRuns] = useState([])
+  const [runs, setRuns] = useState(null) // null = still loading
   const [ref, setRef] = useState(null)
   const [filter, setFilter] = useState('all')
   const navigate = useNavigate()
@@ -13,12 +13,14 @@ export default function Dashboard() {
     Promise.all([api('/api/runs'), api('/api/reference')]).then(([r, f]) => { setRuns(r); setRef(f) }).catch(e => notify(e.message))
   }, [notify, version])
 
-  const done = runs.filter(r => r.status === 'done')
+  const loading = runs === null
+  const all = runs || []
+  const done = all.filter(r => r.status === 'done')
   const n = done.length || 1
   const c = k => done.filter(r => r.decision === k).length
   const value = done.filter(r => r.decision === 'approve').reduce((a, r) => a + (r.total || 0), 0)
   const held = done.filter(r => r.decision !== 'approve').reduce((a, r) => a + (r.total || 0), 0)
-  const shown = filter === 'all' ? runs : runs.filter(r => r.decision === filter)
+  const shown = filter === 'all' ? all : all.filter(r => r.decision === filter)
 
   const kpis = [
     ['Invoices processed', done.length, <div className="mix" key="m"><i style={{ width: `${c('approve') / n * 100}%`, background: 'var(--good)' }} /><i style={{ width: `${c('review') / n * 100}%`, background: '#e8a23a' }} /><i style={{ width: `${c('reject') / n * 100}%`, background: 'var(--bad)' }} /></div>],
@@ -34,7 +36,7 @@ export default function Dashboard() {
       <div className="page-head">
         <div><h1>Dashboard</h1></div>
       </div>
-      <div className="kpis">{kpis.map(([l, v, s]) => <div className="card kpi" key={l}><div className="l">{l}</div><div className="v">{v}</div>{s}</div>)}</div>
+      <div className="kpis">{kpis.map(([l, v, s]) => <div className="card kpi" key={l}><div className="l">{l}</div><div className="v">{loading ? <span className="muted">…</span> : v}</div>{s}</div>)}</div>
       <div className="two-col">
         <div className="card">
           <div className="card-head"><h2>Run history</h2>
@@ -47,7 +49,7 @@ export default function Dashboard() {
             <table className="t">
               <thead><tr><th>#</th><th>Vendor and invoice</th><th className="r">Amount</th><th>Decision</th><th>Main reason</th></tr></thead>
               <tbody>
-                {shown.length === 0 && <tr><td colSpan={5} className="muted" style={{ padding: 32, textAlign: 'center' }}>No runs yet.</td></tr>}
+                {shown.length === 0 && <tr><td colSpan={5} className="muted" style={{ padding: 32, textAlign: 'center' }}>{loading ? 'Loading…' : 'No runs yet.'}</td></tr>}
                 {shown.map(r => (
                   <tr key={r.id} className="click" onClick={() => navigate(`/run/${r.id}`)}>
                     <td className="mono muted">{r.id}</td>

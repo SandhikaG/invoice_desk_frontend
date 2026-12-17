@@ -20,9 +20,15 @@ export default function App() {
 
   const notify = useCallback((msg) => { setToast(msg); setTimeout(() => setToast(''), 2600) }, [])
 
+  // The free hosting plan puts the backend to sleep when idle; the first request then takes up to a minute.
+  // If health hasn't answered within 3 seconds, say so instead of showing empty pages.
+  const [waking, setWaking] = useState(false)
   useEffect(() => {
+    const t = setTimeout(() => setWaking(true), 3000)
     api('/api/health').then(setHealth).catch(() => setHealth({ database: 'Backend not reachable', down: true }))
+      .finally(() => { clearTimeout(t); setWaking(false) })
     refreshCount()
+    return () => clearTimeout(t)
   }, [refreshCount])
 
   // "Reset demo" opens a confirmation dialog (with a PIN field when the server sets RESET_PIN).
@@ -63,6 +69,8 @@ export default function App() {
       </aside>
       <main className="main">
         <div className="container">
+          {waking && <div className="notice waking"><span className="spin" /><div className="grow"><b>Waking up the server.</b> It sleeps when idle on the free hosting plan, so the first load takes up to a minute. Everything appears as soon as it's ready.</div></div>}
+          {health?.down && <div className="notice waking bad"><div className="grow"><b>The server isn't responding.</b> Refresh in a minute; if it persists, the backend may be down.</div></div>}
           <Outlet context={{ refreshCount, notify, version, reset }} />
         </div>
       </main>

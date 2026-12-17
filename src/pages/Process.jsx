@@ -16,7 +16,7 @@ function Upload() {
   const navigate = useNavigate()
   const { notify, version } = useOutletContext()
   const [over, setOver] = useState(false)
-  const [recent, setRecent] = useState([])
+  const [recent, setRecent] = useState(null) // null = still loading
   const [pending, setPending] = useState(null) // chosen file, shown for preview before processing
   const [busy, setBusy] = useState(false)
   const fileRef = useRef()
@@ -66,7 +66,9 @@ function Upload() {
         </div>
         <div className="card">
           <div className="card-head"><h2>Recent runs</h2><Link className="right small" to="/dashboard">See all</Link></div>
-          {recent.length === 0
+          {recent === null
+            ? <div className="empty">Loading…</div>
+            : recent.length === 0
             ? <div className="empty">No invoices processed yet.<br />Upload one, or run the <Link to="/demo">demo invoices</Link>.</div>
             : recent.map(r => (
               <Link key={r.id} className="list-row" to={`/run/${r.id}`}>

@@ -11,7 +11,7 @@ const GROUPS = [
 
 export default function Demo() {
   const { notify, version, reset } = useOutletContext()
-  const [samples, setSamples] = useState([])
+  const [samples, setSamples] = useState(null) // null = still loading
   const [results, setResults] = useState({})
   const [preview, setPreview] = useState(null)
   const navigate = useNavigate()
@@ -44,8 +44,9 @@ export default function Demo() {
         <div className="grow"><b>Run them in order, 1 to 10.</b> Invoice 4 builds on invoice 3 (same PO), and invoice 5 is a re-sent copy of invoice 1. {ran > 0 && 'Reset first for a clean run.'}</div>
         <button className="btn dark" onClick={reset}>Reset demo</button>
       </div>
+      {samples === null && <div className="card empty">Loading demo invoices…</div>}
       {GROUPS.map(g => {
-        const items = samples.map((s, i) => ({ ...s, n: i + 1 })).filter(s => s.group === g.key)
+        const items = (samples || []).map((s, i) => ({ ...s, n: i + 1 })).filter(s => s.group === g.key)
         if (!items.length) return null
         return (
           <section className="group" key={g.key}>
